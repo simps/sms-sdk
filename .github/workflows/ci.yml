@@ -1,0 +1,106 @@
+name: SDK checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - go: '1.21.x'
+            php: '8.1'
+            node: '18'
+            python: '3.10'
+          - go: stable
+            php: '8.4'
+            node: '24'
+            python: '3.13'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Check Composer and PSR-4 autoloading
+        run: |
+          composer validate --strict
+          composer dump-autoload --optimize --strict-psr
+          php -r 'require "vendor/autoload.php"; exit(class_exists(Simps\Sms\Client::class) ? 0 : 1);'
+      - name: Check the Composer archive
+        run: |
+          composer archive --format=zip --dir="$RUNNER_TEMP" --file=sdk
+          unzip -q "$RUNNER_TEMP/sdk.zip" -d "$RUNNER_TEMP/php-package"
+          cd "$RUNNER_TEMP/php-package"
+          cmp LICENSE "$GITHUB_WORKSPACE/LICENSE"
+          diff -r php/src "$GITHUB_WORKSPACE/php/src"
+          test ! -d vendor
+      - name: Check Go as a standalone module
+        run: |
+          cp -R go "$RUNNER_TEMP/module"
+          cd "$RUNNER_TEMP/module"
+          go vet ./...
+          go test ./...
+      - name: Test all SDKs against the loopback gateway
+        run: python3 tests/contract.py
+
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Check licenses and versions
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            python3 tests/check_release.py --tag "$GITHUB_REF_NAME"
+          else
+            python3 tests/check_release.py
+          fi
+      - name: Build npm tarball
+        working-directory: nodejs
+        run: npm pack --ignore-scripts
+      - name: Build and check Python distributions
+        working-directory: python
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: nodejs/*.tgz
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-package
+          path: python/dist/*
+          if-no-files-found: error

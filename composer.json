@@ -1,0 +1,26 @@
+{
+    "name": "simps/sms-sdk",
+    "description": "PHP client for the Simps SMS gateway",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["simps", "sms", "sdk"],
+    "homepage": "https://github.com/simps/sms-sdk",
+    "support": {
+        "issues": "https://github.com/simps/sms-sdk/issues",
+        "source": "https://github.com/simps/sms-sdk"
+    },
+    "require": {
+        "php": ">=8.1",
+        "ext-curl": "*"
+    },
+    "autoload": {
+        "psr-4": { "Simps\\Sms\\": "php/src/" }
+    },
+    "archive": {
+        "exclude": [
+            "/*", "/.*",
+            "!/LICENSE", "!/README.md", "!/composer.json",
+            "!/php/README.md", "!/php/src/*.php"
+        ]
+    }
+}

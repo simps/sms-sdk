@@ -1,0 +1,82 @@
+name: Release SDKs
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    if: github.repository == 'simps/sms-sdk' && github.event.repository.private == false
+    uses: ./.github/workflows/ci.yml
+
+  # Packagist follows the root vX.Y.Z tag through its GitHub integration.
+  go:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Tag the Go module at the tested commit
+        run: |
+          tag="go/$GITHUB_REF_NAME"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$(git rev-parse HEAD)"
+          else
+            git push origin "HEAD:refs/tags/$tag"
+          fi
+
+  npm:
+    needs: checks
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+      - name: Publish the checked tarball using npm trusted publishing
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          file="simps-sms-sdk-$version.tgz"
+          # The first version may already have been bootstrapped manually.
+          status=$(curl -sS -o metadata.json -w '%{http_code}' "https://registry.npmjs.org/@simps%2Fsms-sdk/$version")
+          case "$status" in
+            404) npm publish "./$file" --access public --provenance --ignore-scripts ;;
+            200)
+              actual="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+              test "$(jq -r '.dist.integrity' metadata.json)" = "$actual"
+              echo "Identical tarball already published."
+              ;;
+            *) echo "Unexpected npm registry status $status" >&2; exit 1 ;;
+          esac
+
+  pypi:
+    needs: checks
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-package
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

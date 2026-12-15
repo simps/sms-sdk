@@ -1,0 +1,19 @@
+{
+  "name": "@simps/sms-sdk",
+  "version": "0.1.0",
+  "description": "Node.js client for the Simps SMS gateway",
+  "license": "MIT",
+  "keywords": ["simps", "sms", "sdk"],
+  "homepage": "https://github.com/simps/sms-sdk/tree/main/nodejs",
+  "bugs": "https://github.com/simps/sms-sdk/issues",
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "LICENSE"],
+  "engines": { "node": ">=18" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/simps/sms-sdk.git",
+    "directory": "nodejs"
+  }
+}
