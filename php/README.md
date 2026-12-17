@@ -6,7 +6,7 @@
 
 ### 安装
 
-`simps/sms-sdk` 正式发布后，在业务项目中执行以下命令。首次发布前请使用下方的本地安装方式。
+在业务项目中执行以下命令。
 
 ```sh
 composer require simps/sms-sdk
@@ -85,7 +85,7 @@ echo $reports[0]['price'], ' ', $replies[0]['content'], ' ', $replies[1]['msg_id
 
 ### Installation
 
-After `simps/sms-sdk` is published, run this command in your application. Until then, use the local installation instructions below.
+Run this command in your application.
 
 ```sh
 composer require simps/sms-sdk

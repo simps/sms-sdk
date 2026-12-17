@@ -4,22 +4,23 @@
 
 ## 简体中文
 
-四个独立的客户端共用同一份接口约定和本地测试。默认网关为 `https://api.simps.io/v1`。每次调用最多发起一次请求，不重试、不跟随重定向、不自动拆批。
+五个独立的客户端共用同一份接口约定和本地测试。默认网关为 `https://api.simps.io/v1`。每次调用最多发起一次请求，不重试、不跟随重定向、不自动拆批。
 
 | 客户端和安装示例 | 运行环境 | 包名 |
 | --- | --- | --- |
 | [Go](go/README.md) | Go 1.21+ | `github.com/simps/sms-sdk/go` |
+| [Java](java/README.md) | Java 8+ | `io.simps:sms-sdk` |
 | [PHP](php/README.md) | PHP 8.1+、ext-curl | `simps/sms-sdk` |
 | [Node.js](nodejs/README.md) | Node.js 18+，附 TypeScript 声明 | `simps-sms-sdk` |
 | [Python](python/README.md) | Python 3.10+ | `simps-sms` |
 
 各包可独立安装。各语言文档包含发布后的安装命令和本地接入示例。示例可通过环境变量 `SMS_BASE_URL` 覆盖默认网关。请使用服务方提供的可用 HTTPS 根地址，包含路径前缀（例如 `/v1`），不要拼接接口名。
 
-四个 SDK 均使用 [MIT 许可证](LICENSE)，版权归 Simps 所有。许可证适用于 SDK 源码，短信服务仍需单独开通。维护者请参阅[发布指南](RELEASING.md)。
+五个 SDK 均使用 [MIT 许可证](LICENSE)，版权归 Simps 所有。许可证适用于 SDK 源码，短信服务仍需单独开通。维护者请参阅[发布指南](RELEASING.md)。
 
 ### 接口和路由
 
-| 业务 | 网关请求 | Go | PHP / Node.js | Python |
+| 业务 | 网关请求 | Go | Java / PHP / Node.js | Python |
 | --- | --- | --- | --- | --- |
 | 单条发送 | `POST /v1/send-sms-single` | `SendSingle` | `sendSingle` | `send_single` |
 | 批量发送 | `POST /v1/send-sms-batch` | `SendBatch` | `sendBatch` | `send_batch` |
@@ -49,6 +50,7 @@ SDK 发送短信时使用 UTF-8 JSON，三项查询使用 GET 查询参数。默
 | SDK | 状态报告 | 用户上行 |
 | --- | --- | --- |
 | Go | `sms.ParseReports(text)` | `sms.ParseReplies(text)` |
+| Java | `Client.parseReports(text)` | `Client.parseReplies(text)` |
 | PHP | `Client::parseReports($text)` | `Client::parseReplies($text)` |
 | Node.js | `parseReports(text)` | `parseReplies(text)` |
 | Python | `parse_reports(text)` | `parse_replies(text)` |
@@ -67,7 +69,7 @@ SDK 发送短信时使用 UTF-8 JSON，三项查询使用 GET 查询参数。默
 
 独立网关认证通过可选回调预留。回调接收 `(method, target, body)`，返回需要追加的请求头。`target` 是含查询串的实际请求路径，`body` 是最终 UTF-8 JSON 文本，GET 时为空字符串。请按网关约定使用这三个值生成签名，避免重新序列化请求体。默认不添加任何网关认证头，未假定 API Key 的头名或算法。
 
-| 配置 | Go | PHP | Node.js | Python |
+| 配置 | Go | Java / PHP | Node.js | Python |
 | --- | --- | --- | --- | --- |
 | 根地址 | `BaseURL` | `baseUrl` | `baseUrl` | `base_url` |
 | 超时，默认 10 秒 | `Timeout`，`time.Duration` | `timeoutMs`，毫秒 | `timeoutMs`，毫秒 | `timeout`，秒，套接字超时 |
@@ -75,7 +77,7 @@ SDK 发送短信时使用 UTF-8 JSON，三项查询使用 GET 查询参数。默
 
 ### 错误处理
 
-Go 返回 `*sms.Error`，PHP 抛出 `SmsException`，Node.js 的 Promise 以 `SmsError` 拒绝，Python 抛出 `SmsError`。按 `kind` 判断错误类别，`status` 是 HTTP 状态，`code` 是上游业务码，`response` 是可解析的响应，`body` 保存收到的原始响应体。Go 字段首字母大写，PHP 通过 `getCode()` 读取业务码。
+Go 返回 `*sms.Error`，Java 和 PHP 抛出 `SmsException`，Node.js 的 Promise 以 `SmsError` 拒绝，Python 抛出 `SmsError`。按 `kind` 判断错误类别，`status` 是 HTTP 状态，`code` 是上游业务码，`response` 是可解析的响应，`body` 保存收到的原始响应体。Go 字段首字母大写，Java 通过 `getKind()` 等 getter 读取各字段，PHP 通过 `getCode()` 读取业务码。
 
 | `kind` | 含义 |
 | --- | --- |
@@ -89,7 +91,7 @@ Go 返回 `*sms.Error`，PHP 抛出 `SmsException`，Node.js 的 Promise 以 `Sm
 
 ### 本地验证
 
-执行 `python3 tests/contract.py --parsers` 可以离线验证四种语言的文本解析，无需启动本地服务器。
+Java 测试需要 JDK 和 Maven，首次运行需下载依赖。执行 `python3 tests/contract.py --parsers` 可以离线验证五种语言的文本解析，无需启动本地服务器。
 
 在仓库根目录执行 `python3 tests/contract.py`，也可指定语言，例如 `python3 tests/contract.py php nodejs`。只需安装 Python 和被测语言的运行环境。测试在 `127.0.0.1` 使用临时端口和虚构凭据，检查签名、请求内容、一次性拉取、部分失败、超时、断连及请求次数，不调用真实短信网关。
 
@@ -97,22 +99,23 @@ Go 返回 `*sms.Error`，PHP 抛出 `SmsException`，Node.js 的 Promise 以 `Sm
 
 ## English
 
-The Go, PHP, Node.js and Python clients share the same API and test suite. The default gateway is `https://api.simps.io/v1`. Each call makes at most one request. The SDK never retries, follows redirects or splits a batch automatically.
+The Go, Java, PHP, Node.js and Python clients share the same API and test suite. The default gateway is `https://api.simps.io/v1`. Each call makes at most one request. The SDK never retries, follows redirects or splits a batch automatically.
 
 | Installation and examples | Requirements | Package |
 | --- | --- | --- |
 | [Go](go/README.md#english) | Go 1.21+ | `github.com/simps/sms-sdk/go` |
+| [Java](java/README.md#english) | Java 8+ | `io.simps:sms-sdk` |
 | [PHP](php/README.md#english) | PHP 8.1+ with ext-curl | `simps/sms-sdk` |
 | [Node.js](nodejs/README.md#english) | Node.js 18+, TypeScript declarations included | `simps-sms-sdk` |
 | [Python](python/README.md#english) | Python 3.10+ | `simps-sms` |
 
 Each guide covers installation from a published package and from a local checkout. You only need the runtime for your chosen client. The examples read `SMS_BASE_URL` to override the default gateway. Use the working HTTPS base URL supplied by your provider. Include its path prefix (such as `/v1`) and omit the operation name.
 
-All four SDKs are copyright Simps and distributed under the [MIT License](LICENSE). Access to the SMS service requires a separate account. Maintainers can follow the [release guide](RELEASING.md#english).
+All five SDKs are copyright Simps and distributed under the [MIT License](LICENSE). Access to the SMS service requires a separate account. Maintainers can follow the [release guide](RELEASING.md#english).
 
 ### Methods and routes
 
-| Operation | Gateway request | Go | PHP / Node.js | Python |
+| Operation | Gateway request | Go | Java / PHP / Node.js | Python |
 | --- | --- | --- | --- | --- |
 | Send to one recipient | `POST /v1/send-sms-single` | `SendSingle` | `sendSingle` | `send_single` |
 | Send a batch | `POST /v1/send-sms-batch` | `SendBatch` | `sendBatch` | `send_batch` |
@@ -144,6 +147,7 @@ Pass the UTF-8 callback body or the `data` string from a pull response. Parsing 
 | SDK | Delivery reports | Inbound replies |
 | --- | --- | --- |
 | Go | `sms.ParseReports(text)` | `sms.ParseReplies(text)` |
+| Java | `Client.parseReports(text)` | `Client.parseReplies(text)` |
 | PHP | `Client::parseReports($text)` | `Client::parseReplies($text)` |
 | Node.js | `parseReports(text)` | `parseReplies(text)` |
 | Python | `parse_reports(text)` | `parse_replies(text)` |
@@ -162,7 +166,7 @@ Supply the product ID (`sp_id`) and the original product password. The SDK uses 
 
 An optional callback lets you add separate gateway authentication. It receives `(method, target, body)` and returns additional request headers. The `target` is the actual request path including the query string. The `body` is the final UTF-8 JSON text or an empty string for GET. Use these values directly when signing the request to avoid changing the serialized body. By default the SDK adds no gateway authentication headers. The API key header name and signing algorithm are left to the gateway.
 
-| Setting | Go | PHP | Node.js | Python |
+| Setting | Go | Java / PHP | Node.js | Python |
 | --- | --- | --- | --- | --- |
 | Base URL | `BaseURL` | `baseUrl` | `baseUrl` | `base_url` |
 | Timeout, 10 seconds by default | `Timeout` as `time.Duration` | `timeoutMs` in milliseconds | `timeoutMs` in milliseconds | `timeout` in seconds, per socket operation |
@@ -170,9 +174,9 @@ An optional callback lets you add separate gateway authentication. It receives `
 
 ### Error handling
 
-Go returns `*sms.Error`, PHP throws `SmsException`, Node.js rejects the promise with `SmsError`, and Python raises `SmsError`.
+Go returns `*sms.Error`, Java and PHP throw `SmsException`, Node.js rejects the promise with `SmsError`, and Python raises `SmsError`.
 
-Use `kind` to identify the error category. The `status` field holds the HTTP status, `code` holds the upstream business code, `response` contains the parsed response when available, and `body` holds the raw response body. Go capitalizes field names. In PHP, use `getCode()` for the business code.
+Use `kind` to identify the error category. The `status` field holds the HTTP status, `code` holds the upstream business code, `response` contains the parsed response when available, and `body` holds the raw response body. Go capitalizes field names. Java exposes getters such as `getKind()`. In PHP, use `getCode()` for the business code.
 
 | `kind` | Meaning |
 | --- | --- |
@@ -186,7 +190,7 @@ Use `kind` to identify the error category. The `status` field holds the HTTP sta
 
 ### Local tests
 
-Run `python3 tests/contract.py --parsers` to test all four parsers offline without starting a local server.
+Java tests require a JDK and Maven. The first run downloads dependencies. Run `python3 tests/contract.py --parsers` to test all five parsers offline without starting a local server.
 
 Run `python3 tests/contract.py` from the repository root to test all clients. To select clients, run a command such as `python3 tests/contract.py php nodejs`. You need Python and the runtimes for the selected clients. The tests use dummy credentials and a temporary port on `127.0.0.1`. They check signatures, request contents, one-time retrieval, partial failures, timeouts, disconnects and request counts without contacting the live gateway.
 

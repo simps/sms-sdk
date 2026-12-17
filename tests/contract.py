@@ -1,4 +1,4 @@
-"""Exercise the four public clients against one loopback gateway. No external calls."""
+"""Exercise all five clients against one loopback gateway. Maven may fetch dependencies."""
 
 import base64
 import hashlib
@@ -16,6 +16,7 @@ from urllib.parse import parse_qsl, quote, urlencode, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 COMMANDS = {
+    "java": ["mvn", "-B", "-ntp", "-q", "-f", "java/pom.xml", "test"],
     "go": ["go", "test", "-count=1", "./..."],
     "php": ["php", "tests/php.php"],
     "nodejs": ["node", "tests/nodejs.mjs"],
@@ -116,8 +117,8 @@ class Gateway(BaseHTTPRequestHandler):
             self.send_header("Location", "/v1/send-sms-single")
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(payload)))
-        self.end_headers()
         try:
+            self.end_headers()
             self.wfile.write(payload)
         except (BrokenPipeError, ConnectionResetError):
             pass
@@ -126,10 +127,12 @@ class Gateway(BaseHTTPRequestHandler):
 
 
 def test(language):
+    timeout = 300 if language == "java" else 120
     if "--parsers" in sys.argv:
-        command = COMMANDS[language] + (["-run", "^TestParseText$"] if language == "go" else ["--parsers"])
+        flags = {"go": ["-run", "^TestParseText$"], "java": ["-Dtest=ClientTest#parsers"]}
+        command = COMMANDS[language] + flags.get(language, ["--parsers"])
         result = subprocess.run(command, cwd=ROOT / "go" if language == "go" else ROOT,
-                                env=dict(os.environ, PYTHONPATH=str(ROOT / "python")), timeout=120)
+                                env=dict(os.environ, PYTHONPATH=str(ROOT / "python")), timeout=timeout)
         if not result.returncode:
             print(f"{language}: parser tests passed", flush=True)
         return result.returncode == 0
@@ -141,7 +144,7 @@ def test(language):
                    PYTHONPATH=str(ROOT / "python"), NO_PROXY="127.0.0.1")
         try:
             result = subprocess.run(COMMANDS[language], cwd=ROOT / "go" if language == "go" else ROOT,
-                                    env=env, timeout=120)
+                                    env=env, timeout=timeout)
         finally:
             gateway.shutdown()
         expected = Counter(CASES.keys())

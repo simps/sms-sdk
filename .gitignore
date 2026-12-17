@@ -19,3 +19,5 @@ vendor/
 /composer.lock
 node_modules/
 *.tgz
+
+/java/target/

@@ -63,8 +63,33 @@ jobs:
           cd "$RUNNER_TEMP/module"
           go vet ./...
           go test ./...
-      - name: Test all SDKs against the loopback gateway
-        run: python3 tests/contract.py
+      - name: Test Go, PHP, Node.js and Python against the loopback gateway
+        run: python3 tests/contract.py go php nodejs python
+
+  java:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        jdk: ['8', '11', '17', '21']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.jdk }}
+          cache: maven
+          cache-dependency-path: java/pom.xml
+      - name: Test Java against the loopback gateway
+        run: python3 tests/contract.py java
+      - name: Check Java distribution
+        if: matrix.jdk == '21'
+        run: |
+          mvn -B -ntp -f java/pom.xml -DskipTests package
+          test -s java/target/sms-sdk-*-sources.jar
+          test -s java/target/sms-sdk-*-javadoc.jar
 
   packages:
     runs-on: ubuntu-latest

@@ -6,7 +6,7 @@
 
 ### 安装
 
-`github.com/simps/sms-sdk/go` 正式发布后，在业务项目中执行以下命令。首次发布前请使用下方的本地安装方式。
+在业务项目中执行以下命令。
 
 ```sh
 go get github.com/simps/sms-sdk/go@latest
@@ -104,7 +104,7 @@ fmt.Println(reports[0].Price, replies[0].Content, replies[1].MsgID)
 
 ### Installation
 
-After `github.com/simps/sms-sdk/go` is published, run this command in your application. Until then, use the local installation instructions below.
+Run this command in your application.
 
 ```sh
 go get github.com/simps/sms-sdk/go@latest
