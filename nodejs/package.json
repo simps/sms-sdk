@@ -1,5 +1,5 @@
 {
-  "name": "@simps/sms-sdk",
+  "name": "simps-sms-sdk",
   "version": "0.1.0",
   "description": "Node.js client for the Simps SMS gateway",
   "license": "MIT",

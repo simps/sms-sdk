@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Go | `github.com/simps/sms-sdk/go` | 工作流在同一个提交上创建子模块标签 `go/v0.1.0` |
 | Packagist | `simps/sms-sdk` | 通过 GitHub 集成读取根目录的 `composer.json` 和标签 `v0.1.0` |
-| npm | `@simps/sms-sdk` | 发布 CI 构建的 `.tgz`，首版见下文 |
+| npm | `simps-sms-sdk` | 发布 CI 构建的 `.tgz`，首版见下文 |
 | PyPI | `simps-sms` | 发布 CI 检查过的 wheel 和源码包 |
 
 ### 首次配置
@@ -23,7 +23,7 @@
 
 ### 首次创建 npm 包
 
-如果 `@simps/sms-sdk` 尚未创建，先完成下方的版本检查。确认准备好公开首版后，从待打标签的同一提交上下载已通过的 `main` 分支 **SDK checks** 的 `npm-package` 构件。解开下载的 ZIP，保留里面的 `.tgz` 原样。在该文件所在目录执行以下命令，**这会立即公开发布该版本**。
+如果 `simps-sms-sdk` 尚未创建，先完成下方的版本检查。确认准备好公开首版后，从待打标签的同一提交上下载已通过的 `main` 分支 **SDK checks** 的 `npm-package` 构件。解开下载的 ZIP，保留里面的 `.tgz` 原样。在该文件所在目录执行以下命令，**这会立即公开发布该版本**。
 
 ```sh
 npm login --registry=https://registry.npmjs.org/
@@ -56,7 +56,7 @@ git push origin refs/tags/v0.1.0
 ```sh
 go get github.com/simps/sms-sdk/go@v0.1.0
 composer require simps/sms-sdk:0.1.0
-npm install @simps/sms-sdk@0.1.0
+npm install simps-sms-sdk@0.1.0
 python -m pip install simps-sms==0.1.0
 ```
 
@@ -70,7 +70,7 @@ All four clients share one version. This guide uses `0.1.0` for the first releas
 | --- | --- | --- |
 | Go | `github.com/simps/sms-sdk/go` | The workflow creates the module tag `go/v0.1.0` at the same commit. |
 | Packagist | `simps/sms-sdk` | The GitHub integration reads the root `composer.json` and tag `v0.1.0`. |
-| npm | `@simps/sms-sdk` | CI publishes its built `.tgz`. See the first release instructions below. |
+| npm | `simps-sms-sdk` | CI publishes its built `.tgz`. See the first release instructions below. |
 | PyPI | `simps-sms` | CI publishes the checked wheel and source distribution. |
 
 ### One-time setup
@@ -83,7 +83,7 @@ All four clients share one version. This guide uses `0.1.0` for the first releas
 
 ### Creating the npm package
 
-If `@simps/sms-sdk` does not exist yet, run the version checks below first. When ready to publish, download the `npm-package` artifact from the successful **SDK checks** run on `main` for the exact commit you will tag. Extract the ZIP and keep the `.tgz` intact. Run these commands in its directory. **This publishes the version publicly right away.**
+If `simps-sms-sdk` does not exist yet, run the version checks below first. When ready to publish, download the `npm-package` artifact from the successful **SDK checks** run on `main` for the exact commit you will tag. Extract the ZIP and keep the `.tgz` intact. Run these commands in its directory. **This publishes the version publicly right away.**
 
 ```sh
 npm login --registry=https://registry.npmjs.org/
@@ -116,7 +116,7 @@ git push origin refs/tags/v0.1.0
 ```sh
 go get github.com/simps/sms-sdk/go@v0.1.0
 composer require simps/sms-sdk:0.1.0
-npm install @simps/sms-sdk@0.1.0
+npm install simps-sms-sdk@0.1.0
 python -m pip install simps-sms==0.1.0
 ```
 

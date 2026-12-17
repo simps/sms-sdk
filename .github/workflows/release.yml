@@ -56,7 +56,7 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           file="simps-sms-sdk-$version.tgz"
           # The first version may already have been bootstrapped manually.
-          status=$(curl -sS -o metadata.json -w '%{http_code}' "https://registry.npmjs.org/@simps%2Fsms-sdk/$version")
+          status=$(curl -sS -o metadata.json -w '%{http_code}' "https://registry.npmjs.org/simps-sms-sdk/$version")
           case "$status" in
             404) npm publish "./$file" --access public --provenance --ignore-scripts ;;
             200)

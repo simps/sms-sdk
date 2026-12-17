@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [Go](go/README.md) | Go 1.21+ | `github.com/simps/sms-sdk/go` |
 | [PHP](php/README.md) | PHP 8.1+、ext-curl | `simps/sms-sdk` |
-| [Node.js](nodejs/README.md) | Node.js 18+，附 TypeScript 声明 | `@simps/sms-sdk` |
+| [Node.js](nodejs/README.md) | Node.js 18+，附 TypeScript 声明 | `simps-sms-sdk` |
 | [Python](python/README.md) | Python 3.10+ | `simps-sms` |
 
 各包可独立安装。各语言文档包含发布后的安装命令和本地接入示例。示例可通过环境变量 `SMS_BASE_URL` 覆盖默认网关。请使用服务方提供的可用 HTTPS 根地址，包含路径前缀（例如 `/v1`），不要拼接接口名。
@@ -103,7 +103,7 @@ The Go, PHP, Node.js and Python clients share the same API and test suite. The d
 | --- | --- | --- |
 | [Go](go/README.md#english) | Go 1.21+ | `github.com/simps/sms-sdk/go` |
 | [PHP](php/README.md#english) | PHP 8.1+ with ext-curl | `simps/sms-sdk` |
-| [Node.js](nodejs/README.md#english) | Node.js 18+, TypeScript declarations included | `@simps/sms-sdk` |
+| [Node.js](nodejs/README.md#english) | Node.js 18+, TypeScript declarations included | `simps-sms-sdk` |
 | [Python](python/README.md#english) | Python 3.10+ | `simps-sms` |
 
 Each guide covers installation from a published package and from a local checkout. You only need the runtime for your chosen client. The examples read `SMS_BASE_URL` to override the default gateway. Use the working HTTPS base URL supplied by your provider. Include its path prefix (such as `/v1`) and omit the operation name.

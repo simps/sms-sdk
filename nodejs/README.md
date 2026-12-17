@@ -6,10 +6,10 @@
 
 ### 安装
 
-`@simps/sms-sdk` 正式发布后，在业务项目中执行以下命令。首次发布前请使用下方的本地安装方式。
+`simps-sms-sdk` 正式发布后，在业务项目中执行以下命令。首次发布前请使用下方的本地安装方式。
 
 ```sh
-npm install @simps/sms-sdk
+npm install simps-sms-sdk
 ```
 
 ### 本地安装
@@ -27,7 +27,7 @@ npm install ../sms-sdk/nodejs
 下例使用 ES Modules，只查询余额。从环境变量读取产品 ID 和原始产品密码。
 
 ```js
-import { Client, SmsError } from '@simps/sms-sdk';
+import { Client, SmsError } from 'simps-sms-sdk';
 
 try {
   const client = new Client({
@@ -45,7 +45,7 @@ try {
 
 ### 发送短信、拉取状态报告和上行回复
 
-CommonJS 项目可用 `const { Client, SmsError } = require('@simps/sms-sdk')`。以下是可单独放入 `try` 块的调用。手机号和扩展号使用字符串，`mobiles` 为字符串数组。
+CommonJS 项目可用 `const { Client, SmsError } = require('simps-sms-sdk')`。以下是可单独放入 `try` 块的调用。手机号和扩展号使用字符串，`mobiles` 为字符串数组。
 
 ```js
 const one = await client.sendSingle(mobile, content, { ext: '001', uuid: orderId, replyId });
@@ -59,7 +59,7 @@ const replies = (await client.getReplies()).records;
 传入推送正文或拉取结果中的 `data`，无需创建客户端。示例混合了四列推送和五列拉取，输出 `0.0075 退订 00018`。
 
 ```js
-import { parseReports, parseReplies } from '@simps/sms-sdk';
+import { parseReports, parseReplies } from 'simps-sms-sdk';
 
 const reports = parseReports('001,00017,12025550147,DELIVRD,2026-12-15 15:19:07,0.0075');
 const replies = parseReplies('%E9%80%80%E8%AE%A2,12025550147,001,20261215151907|TD,12025550148,00018,,20261215152227');
@@ -80,10 +80,10 @@ console.log(reports[0].price, replies[0].content, replies[1].msg_id);
 
 ### Installation
 
-After `@simps/sms-sdk` is published, run this command in your application. Until then, use the local installation instructions below.
+After `simps-sms-sdk` is published, run this command in your application. Until then, use the local installation instructions below.
 
 ```sh
-npm install @simps/sms-sdk
+npm install simps-sms-sdk
 ```
 
 ### Local installation
@@ -101,7 +101,7 @@ The optional `baseUrl` parameter sets the API base URL. It defaults to `https://
 Set `SMS_SP_ID` to your product ID and `SMS_PASSWORD` to the original product password. This ES module example only checks the balance.
 
 ```js
-import { Client, SmsError } from '@simps/sms-sdk';
+import { Client, SmsError } from 'simps-sms-sdk';
 
 try {
   const client = new Client({
@@ -119,7 +119,7 @@ try {
 
 ### Send messages and fetch delivery reports and replies
 
-For CommonJS, use `const { Client, SmsError } = require('@simps/sms-sdk')`. Use any of the following calls inside the `try` block. Pass phone numbers and extensions as strings. The `mobiles` argument is an array of strings.
+For CommonJS, use `const { Client, SmsError } = require('simps-sms-sdk')`. Use any of the following calls inside the `try` block. Pass phone numbers and extensions as strings. The `mobiles` argument is an array of strings.
 
 ```js
 const one = await client.sendSingle(mobile, content, { ext: '001', uuid: orderId, replyId });
@@ -133,7 +133,7 @@ const replies = (await client.getReplies()).records;
 Pass the callback body or the `data` field from a pull response. No client is required. The example mixes a four-field callback and a five-field pulled reply and prints `0.0075 退订 00018`.
 
 ```js
-import { parseReports, parseReplies } from '@simps/sms-sdk';
+import { parseReports, parseReplies } from 'simps-sms-sdk';
 
 const reports = parseReports('001,00017,12025550147,DELIVRD,2026-12-15 15:19:07,0.0075');
 const replies = parseReplies('%E9%80%80%E8%AE%A2,12025550147,001,20261215151907|TD,12025550148,00018,,20261215152227');
